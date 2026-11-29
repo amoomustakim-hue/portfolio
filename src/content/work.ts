@@ -1,22 +1,24 @@
 /**
  * The work on the home page, in two groups. Every card is a screenshot or a
- * frame of the real thing and opens the live site. Nothing here is a mock-up.
+ * frame of the real thing and opens the live site, or its code where there is
+ * no public site yet. Nothing here is a mock-up.
  */
 export type Work = {
   title: string
   line: string
   year: string
   tags: string[]
-  /** Status as it really is: Live, Concept, Fan concept. */
+  /** Status as it really is: Live, In development, Concept, Fan concept. */
   status: string
   /** Parts of the work, listed under the card (SheDrives is a website, a WhatsApp bot and an app). */
   parts?: string[]
   image: string
-  href: string
+  /** Where "View project" goes. Left out for private work with nothing public to open yet. */
+  href?: string
 }
 
 const host = (href: string) => href.replace(/^https?:\/\//, '').replace(/\/$/, '')
-export const urlOf = (w: Work) => host(w.href)
+export const urlOf = (w: Work) => (w.href ? host(w.href) : '')
 
 export const DEVELOPMENT: Work[] = [
   {
@@ -25,7 +27,7 @@ export const DEVELOPMENT: Work[] = [
     year: '2026',
     tags: ['Product', 'Backend', 'WhatsApp'],
     status: 'Live in Yaba',
-    image: '/img/work/cravvingss-site.jpg',
+    image: '/img/work/cravvingss-landing.jpg',
     href: 'https://cravvingss.shop',
   },
   {
@@ -46,6 +48,25 @@ export const DEVELOPMENT: Work[] = [
     status: 'Live',
     image: '/img/work/wackowrld-site.jpg',
     href: 'https://wackowrld.shop',
+  },
+  {
+    title: 'Zentra',
+    line: 'Server monitoring with Claude on call. Alerts reach my phone, and a fix runs only after I approve it.',
+    year: '2026',
+    tags: ['Product', 'DevOps', 'AI'],
+    status: 'In development',
+    parts: ['Monitoring agent', 'Dashboard', 'Claude MCP server'],
+    image: '/img/work/zentra-site.jpg',
+  },
+  {
+    title: 'Relay',
+    line: 'Spending rules for AI agents, enforced by a Solana program instead of a private key.',
+    year: '2026',
+    tags: ['Solana', 'Rust', 'AI agents'],
+    status: 'In development',
+    parts: ['Solana program', 'SDKs and CLI', 'MCP server', 'Studio'],
+    image: '/img/work/relay-site.jpg',
+    href: 'https://github.com/amoomustakim-hue/relay',
   },
 ]
 

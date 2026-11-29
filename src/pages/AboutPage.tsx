@@ -137,11 +137,21 @@ export function AboutPage() {
           <ul className="aboutp-work">
             {[...DEVELOPMENT, ...DESIGN].map((w) => (
               <li key={w.title}>
-                <a href={w.href} target="_blank" rel="noopener">
-                  <span>{w.title}</span>
-                  <span className="aboutp-note">{w.line}</span>
-                  <span aria-hidden>↗</span>
-                </a>
+                {w.href ? (
+                  <a href={w.href} target="_blank" rel="noopener">
+                    <span>{w.title}</span>
+                    <span className="aboutp-note">{w.line}</span>
+                    <span aria-hidden>↗</span>
+                  </a>
+                ) : (
+                  <div>
+                    <span>{w.title}</span>
+                    <span className="aboutp-note">
+                      {w.line} {w.status}.
+                    </span>
+                    <span aria-hidden />
+                  </div>
+                )}
               </li>
             ))}
           </ul>

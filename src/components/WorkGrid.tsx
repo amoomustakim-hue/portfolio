@@ -8,9 +8,15 @@ import { Chevron } from './icons'
 function Card({ w }: { w: Work }) {
   return (
     <article className="wcard">
-      <a className="wcard-shot" href={w.href} target="_blank" rel="noopener" tabIndex={-1} aria-hidden>
-        <img src={w.image} alt="" loading="lazy" />
-      </a>
+      {w.href ? (
+        <a className="wcard-shot" href={w.href} target="_blank" rel="noopener" tabIndex={-1} aria-hidden>
+          <img src={w.image} alt="" loading="lazy" />
+        </a>
+      ) : (
+        <div className="wcard-shot">
+          <img src={w.image} alt={`${w.title} screenshot`} loading="lazy" />
+        </div>
+      )}
       <div className="wcard-body">
         <div className="wcard-head">
           <h3>{w.title}</h3>
@@ -24,9 +30,11 @@ function Card({ w }: { w: Work }) {
             ))}
           </ul>
         ) : null}
-        <a className="wcard-btn" href={w.href} target="_blank" rel="noopener" aria-label={`View ${w.title}`}>
-          View project <Chevron />
-        </a>
+        {w.href ? (
+          <a className="wcard-btn" href={w.href} target="_blank" rel="noopener" aria-label={`View ${w.title}`}>
+            View project <Chevron />
+          </a>
+        ) : null}
       </div>
     </article>
   )

@@ -128,7 +128,9 @@ function prerender(): Plugin {
         writeFileSync(file, html)
       }
 
-      const workList = `<ul>${work.map((w) => `<li><a href="${w.href}">${esc(w.title)}</a>: ${esc(w.line)}</li>`).join('')}</ul>`
+      const workList = `<ul>${work
+        .map((w) => `<li>${w.href ? `<a href="${w.href}">${esc(w.title)}</a>` : esc(w.title)}: ${esc(w.line)}${w.status === 'In development' ? ' (in development)' : ''}</li>`)
+        .join('')}</ul>`
       const jobs = `<ul>${EXPERIENCE.map((e) => `<li>${esc(e.role)} at ${esc(e.org)}</li>`).join('')}</ul>`
       const wins = `<ul>${HACKATHONS.list.map((h) => `<li>${esc(h.place)}, ${esc(h.name)}</li>`).join('')}</ul>`
       const postList = `<ul>${posts.map((p) => `<li><a href="/blog/${p.slug}">${esc(p.title)}</a> (${p.date}): ${esc(p.summary)}</li>`).join('')}</ul>`
