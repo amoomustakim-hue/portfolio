@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-/** Home, /about, /blog and /blog/:slug on the History API: enough for this site without a routing library. */
+/** Home, /about, /blog, /blog/:slug and /work/:slug on the History API: enough for this site without a routing library. */
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
 window.addEventListener('popstate', emit)
@@ -21,7 +21,7 @@ export function usePath() {
   )
 }
 
-export type Route = { page: 'home' } | { page: 'about' } | { page: 'blog' } | { page: 'post'; slug: string } | { page: 'missing' }
+export type Route = { page: 'home' } | { page: 'about' } | { page: 'blog' } | { page: 'post'; slug: string } | { page: 'product'; slug: string } | { page: 'missing' }
 
 export function route(path: string): Route {
   if (path === '/' || path === '') return { page: 'home' }
@@ -29,6 +29,8 @@ export function route(path: string): Route {
   if (/^\/blog\/?$/.test(path)) return { page: 'blog' }
   const m = path.match(/^\/blog\/([^/]+)\/?$/)
   if (m) return { page: 'post', slug: decodeURIComponent(m[1]!) }
+  const w = path.match(/^\/work\/([^/]+)\/?$/)
+  if (w) return { page: 'product', slug: decodeURIComponent(w[1]!) }
   return { page: 'missing' }
 }
 

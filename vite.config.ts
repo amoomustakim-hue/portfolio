@@ -4,7 +4,7 @@ import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { marked } from 'marked'
 import { EXPERIENCE, HACKATHONS, IDENTITY, SEO } from './src/config/site'
-import { DESIGN, DEVELOPMENT } from './src/content/work'
+import { DESIGN, DETAIL_PAGES, DEVELOPMENT } from './src/content/work'
 
 const ORIGIN = (process.env.VITE_SITE_URL ?? 'https://www.mustakheem.site').replace(/\/$/, '')
 /** Google Search Console's HTML-tag verification code (only the content value). Set it in Vercel's environment variables. */
@@ -28,6 +28,7 @@ function sitemap(): Plugin {
         { loc: '/', date: built, priority: '1.0' },
         { loc: '/about', date: built, priority: '0.8' },
         { loc: '/blog', date: built, priority: '0.8' },
+        ...DETAIL_PAGES().map((w) => ({ loc: `/work/${w.slug}`, date: built, priority: '0.7' })),
         ...posts.map((p) => ({ ...p, priority: '0.6' })),
       ]
       const body = urls.map((u) => `  <url><loc>${ORIGIN}${u.loc}</loc><lastmod>${u.date}</lastmod><priority>${u.priority}</priority></url>`).join('\n')
@@ -129,7 +130,7 @@ function prerender(): Plugin {
       }
 
       const workList = `<ul>${work
-        .map((w) => `<li>${w.href ? `<a href="${w.href}">${esc(w.title)}</a>` : esc(w.title)}: ${esc(w.line)}${w.status === 'In development' ? ' (in development)' : ''}</li>`)
+        .map((w) => `<li>${w.slug ? `<a href="/work/${w.slug}">${esc(w.title)}</a>` : w.href ? `<a href="${w.href}">${esc(w.title)}</a>` : esc(w.title)}: ${esc(w.line)} (${esc(w.status)})</li>`)
         .join('')}</ul>`
       const jobs = `<ul>${EXPERIENCE.map((e) => `<li>${esc(e.role)} at ${esc(e.org)}</li>`).join('')}</ul>`
       const wins = `<ul>${HACKATHONS.list.map((h) => `<li>${esc(h.place)}, ${esc(h.name)}</li>`).join('')}</ul>`
@@ -173,6 +174,44 @@ function prerender(): Plugin {
         `<main><h1>Blog</h1>${postList}</main>`,
         `<script type="application/ld+json">${JSON.stringify(blogLd).replace(/</g, '\\u003c')}</script>`,
       )
+      const json = (o: unknown) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`
+      for (const w of DETAIL_PAGES()) {
+        const d = w.detail!
+        const path = `/work/${w.slug}`
+        const live = d.links.find((l) => !l.href.includes('github.com'))
+        const repo = d.links.find((l) => l.href.includes('github.com'))
+        // Zentra and Relay are software people use; the others are websites.
+        const app = w.title === 'Zentra' || w.title === 'Relay'
+        const ld = {
+          '@context': 'https://schema.org',
+          '@type': app ? 'SoftwareApplication' : 'WebSite',
+          name: w.title,
+          description: d.intro,
+          url: live?.href ?? `${ORIGIN}${path}`,
+          image: `${ORIGIN}${w.image}`,
+          ...(app ? { applicationCategory: 'DeveloperApplication' } : {}),
+          creator: { '@type': 'Person', name: IDENTITY.searchName, url: `${ORIGIN}/about` },
+          keywords: [...w.tags, ...(d.stack ?? [])].join(', '),
+          ...(repo ? { codeRepository: repo.href } : {}),
+        }
+        const crumbs = {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${ORIGIN}/` },
+            { '@type': 'ListItem', position: 2, name: w.title, item: `${ORIGIN}${path}` },
+          ],
+        }
+        const sections = d.sections.map((s) => `<h2>${esc(s.title)}</h2><ul>${s.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`).join('')
+        const links = d.links.map((l) => `<a href="${l.href}">${esc(l.label)}</a>`).join(' · ')
+        page(
+          path,
+          `${w.title}, ${IDENTITY.searchName}`,
+          d.intro,
+          `<main><article><p>${esc(w.status)}</p><h1>${esc(w.title)}</h1><p>${esc(w.line)}</p><p>${esc(d.intro)}</p><p>Stage: ${esc(d.stage)}${d.role ? `. My role: ${esc(d.role)}` : ''}.</p>${sections}${d.stack?.length ? `<h2>Built with</h2><p>${d.stack.map(esc).join(', ')}</p>` : ''}${links ? `<p>${links}</p>` : ''}</article><p><a href="/">All work</a></p></main>`,
+          `${json(ld)}${json(crumbs)}`,
+        )
+      }
       for (const p of posts) {
         const ld = {
           '@context': 'https://schema.org',
