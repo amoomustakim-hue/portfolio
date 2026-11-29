@@ -7,6 +7,8 @@ import { EXPERIENCE, HACKATHONS, IDENTITY, SEO } from './src/config/site'
 import { DESIGN, DEVELOPMENT } from './src/content/work'
 
 const ORIGIN = (process.env.VITE_SITE_URL ?? 'https://www.mustakheem.site').replace(/\/$/, '')
+/** Google Search Console's HTML-tag verification code (only the content value). Set it in Vercel's environment variables. */
+const GOOGLE_VERIFICATION = (process.env.GOOGLE_SITE_VERIFICATION ?? '').trim()
 
 /** Writes sitemap.xml at build time from the posts folder, so a new post is listed without anyone editing a file. */
 function sitemap(): Plugin {
@@ -20,15 +22,40 @@ function sitemap(): Plugin {
           const date = /^date:\s*(\S+)/m.exec(readFileSync(new URL(f, dir), 'utf8'))?.[1] ?? f.slice(0, 10)
           return { loc: `/blog/${f.replace(/\.md$/, '').replace(/^\d{4}-\d{2}-\d{2}-/, '')}`, date }
         })
-      const newest = posts.map((p) => p.date).sort().pop() ?? new Date().toISOString().slice(0, 10)
+      // The home, About and Blog pages change with every build (layout, work, post list), so they carry the build date.
+      const built = new Date().toISOString().slice(0, 10)
       const urls = [
-        { loc: '/', date: newest, priority: '1.0' },
-        { loc: '/about', date: newest, priority: '0.8' },
-        { loc: '/blog', date: newest, priority: '0.8' },
+        { loc: '/', date: built, priority: '1.0' },
+        { loc: '/about', date: built, priority: '0.8' },
+        { loc: '/blog', date: built, priority: '0.8' },
         ...posts.map((p) => ({ ...p, priority: '0.6' })),
       ]
       const body = urls.map((u) => `  <url><loc>${ORIGIN}${u.loc}</loc><lastmod>${u.date}</lastmod><priority>${u.priority}</priority></url>`).join('\n')
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n` })
+    },
+  }
+}
+
+/** An RSS feed of every post, so readers and search engines find new posts without visiting the site. */
+function rss(): Plugin {
+  return {
+    name: 'rss',
+    generateBundle() {
+      const posts = readPosts()
+      const rfc = (d: string) => new Date(`${d}T12:00:00Z`).toUTCString()
+      const items = posts
+        .map(
+          (p) =>
+            `    <item>\n      <title>${esc(p.title)}</title>\n      <link>${ORIGIN}/blog/${p.slug}</link>\n      <guid isPermaLink="true">${ORIGIN}/blog/${p.slug}</guid>\n      <pubDate>${rfc(p.date)}</pubDate>\n      <description>${esc(p.summary)}</description>\n${p.tags
+              .split(',')
+              .map((t) => t.trim())
+              .filter(Boolean)
+              .map((t) => `      <category>${esc(t)}</category>\n`)
+              .join('')}    </item>`,
+        )
+        .join('\n')
+      const source = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n  <channel>\n    <title>${esc(`Blog, ${IDENTITY.searchName}`)}</title>\n    <link>${ORIGIN}/blog</link>\n    <atom:link href="${ORIGIN}/rss.xml" rel="self" type="application/rss+xml" />\n    <description>What ${esc(IDENTITY.searchName)} built and shipped, written up from what he pushed each week.</description>\n    <language>en</language>\n${posts[0] ? `    <lastBuildDate>${rfc(posts[0].date)}</lastBuildDate>\n` : ''}${items}\n  </channel>\n</rss>\n`
+      this.emitFile({ type: 'asset', fileName: 'rss.xml', source })
     },
   }
 }
@@ -78,6 +105,10 @@ function prerender(): Plugin {
       const shell = readFileSync(join(outDir, 'index.html'), 'utf8')
       const posts = readPosts()
       const work = [...DEVELOPMENT, ...DESIGN]
+      // On every page: the feed, and Search Console verification when it is set.
+      const common =
+        `<link rel="alternate" type="application/rss+xml" title="Blog, ${esc(IDENTITY.searchName)}" href="${ORIGIN}/rss.xml" />` +
+        (GOOGLE_VERIFICATION ? `<meta name="google-site-verification" content="${esc(GOOGLE_VERIFICATION)}" />` : '')
       const page = (path: string, title: string, description: string, body: string, extra = '', type = 'website') => {
         const url = `${ORIGIN}${path}`
         let html = shell
@@ -90,7 +121,7 @@ function prerender(): Plugin {
           .replace(/(<meta name="twitter:title" content=")[^"]*"/, `$1${esc(title)}"`)
           .replace(/(<meta name="twitter:description" content=")[^"]*"/, `$1${esc(description)}"`)
           .replace('<div id="root"></div>', `<div id="root">${body}</div>`)
-          .replace('</head>', `${extra}</head>`)
+          .replace('</head>', `${common}${extra}</head>`)
         if (type !== 'profile') html = html.replace(/(<meta property="og:type" content=")[^"]*"/, `$1${type}"`)
         const file = path === '/' ? join(outDir, 'index.html') : join(outDir, path, 'index.html')
         mkdirSync(join(file, '..'), { recursive: true })
@@ -117,11 +148,28 @@ function prerender(): Plugin {
         aboutDesc,
         `<main><h1>About ${IDENTITY.searchName}</h1><p>${esc(aboutDesc)}</p><h2>What I do now</h2>${jobs}<h2>Hackathons</h2>${wins}<h2>Selected work</h2>${workList}</main>`,
       )
+      const blogLd = {
+        '@context': 'https://schema.org',
+        '@type': 'Blog',
+        '@id': `${ORIGIN}/blog#blog`,
+        url: `${ORIGIN}/blog`,
+        name: `Blog, ${IDENTITY.searchName}`,
+        inLanguage: 'en',
+        author: { '@type': 'Person', name: IDENTITY.searchName, url: `${ORIGIN}/about` },
+        blogPost: posts.map((p) => ({
+          '@type': 'BlogPosting',
+          headline: p.title,
+          url: `${ORIGIN}/blog/${p.slug}`,
+          datePublished: p.date,
+          description: p.summary,
+        })),
+      }
       page(
         '/blog',
         `Blog, ${IDENTITY.searchName}`,
         'What I built and shipped, written up every Monday, Wednesday and Friday from what I pushed that week.',
         `<main><h1>Blog</h1>${postList}</main>`,
+        `<script type="application/ld+json">${JSON.stringify(blogLd).replace(/</g, '\\u003c')}</script>`,
       )
       for (const p of posts) {
         const ld = {
@@ -137,13 +185,30 @@ function prerender(): Plugin {
           image: `${ORIGIN}/og.jpg?v=2`,
           author: { '@type': 'Person', name: IDENTITY.searchName, url: `${ORIGIN}/about` },
           publisher: { '@type': 'Person', name: IDENTITY.searchName },
+          isPartOf: { '@id': `${ORIGIN}/blog#blog` },
+          inLanguage: 'en',
         }
+        const crumbs = {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${ORIGIN}/` },
+            { '@type': 'ListItem', position: 2, name: 'Blog', item: `${ORIGIN}/blog` },
+            { '@type': 'ListItem', position: 3, name: p.title, item: `${ORIGIN}/blog/${p.slug}` },
+          ],
+        }
+        const tagMeta = p.tags
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean)
+          .map((t) => `<meta property="article:tag" content="${esc(t)}" />`)
+          .join('')
         page(
           `/blog/${p.slug}`,
           `${p.title}, ${IDENTITY.searchName}`,
           p.summary,
           `<main><article><h1>${esc(p.title)}</h1><p>${p.date}</p>${p.html}</article><p><a href="/blog">All posts</a></p></main>`,
-          `<meta property="article:published_time" content="${p.date}" /><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,
+          `<meta property="article:published_time" content="${p.date}" /><meta property="article:author" content="${ORIGIN}/about" />${tagMeta}<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script><script type="application/ld+json">${JSON.stringify(crumbs).replace(/</g, '\\u003c')}</script>`,
           'article',
         )
       }
@@ -152,6 +217,6 @@ function prerender(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), sitemap(), prerender()],
+  plugins: [react(), sitemap(), rss(), prerender()],
   server: { host: true },
 })
