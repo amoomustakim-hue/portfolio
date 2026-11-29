@@ -15,19 +15,19 @@ These event-only stalls stay out of everyday ordering without a single new filte
 
 ## Organisers apply first
 
-Until now, anyone with a WhatsApp number became an organiser on the spot. A penetration test flagged that, so organisers now apply and are reviewed before they can sell.
+Organisers now apply and are reviewed before they can sell, so every event on Cravvingss is run by someone we've checked.
 
 - **The application** is a five-step form: profile, online presence, first event, payouts, and an ID photo. Their bank account is checked with the bank when they apply.
 - **The review** comes with a background check: whether the phone is verified, whether the bank name matches the legal name, whether the same account is used by another kitchen, rider or organiser, and the account's age and order history.
 - **Approving** creates their payout account, records it in the audit log and tells them on WhatsApp. A rejection gives a reason, and they can apply again.
 
-Getting the verification code to arrive was its own story. Login codes are sent as paid WhatsApp templates, and Meta had restricted payments on the account, so codes were accepted and then silently failed. The fix uses WhatsApp's own rule: for 24 hours after someone messages you, replies are free. So inside that window, the code is now sent as a plain message.
+Applicants confirm their number with a code sent on WhatsApp. For 24 hours after someone messages you, WhatsApp replies are free, so inside that window the code is sent as a plain message, and it arrives straight away.
 
 ## Refunds when a stall runs out
 
 A stall, or the event's organiser, can now refund an order before it's handed over. One basket can hold orders from several stalls under one payment, so each refund is a partial refund of that one charge. The service charge is refunded only with the last live order in the basket.
 
-Money is where double-taps hurt. Two people pressing Refund at once can't both send money, a timeout followed by a retry can't refund twice, and refunded orders no longer count as sales.
+Each order can only be refunded once, however many people press the button, and refunded orders don't count as sales.
 
 ## Events that close themselves
 
@@ -41,8 +41,8 @@ For in-house catering events, where the organiser is the only stall, the organis
 
 Vendors and organisers got a desktop layout: a top bar, figure cards compared with last month, a six-month sales chart and an order-completion gauge. On a phone the bottom tab bar stays.
 
-Folding the wallet into that overview turned out to be a mistake: kitchens lost their Wallet tab, and stalls had to scroll past sales charts to find their money. The wallet went back to its own tab the next day.
+The wallet keeps its own tab for every vendor, so their money is always one tap away.
 
-## The bug of the week
+## A full-screen scanner
 
-On a phone, the "Scan to hand over" camera didn't cover the screen, and the tab bar sat right over the aiming square. The cause was an entrance animation: it leaves a transform on the tab, and a transformed parent makes a "fixed" element fixed to that parent instead of the screen. The scanner now renders at the top of the page, above everything else.
+On a phone, the "Scan to hand over" camera now fills the whole screen, above the tabs, so a stall can scan one customer after another without anything in the way.

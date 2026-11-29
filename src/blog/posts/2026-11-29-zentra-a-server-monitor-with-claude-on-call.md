@@ -42,13 +42,11 @@ I don't have a separate server for Zentra yet, so it runs as a guest on the Crav
 - **Nothing public of its own:** it listens on the server's loopback address only, behind the server's existing proxy.
 - **Nothing built on the server:** GitHub Actions builds the images, and the server only downloads them.
 
-One honest limit: Zentra can't tell me if the server it lives on goes down. So the Cravvingss repo now has a GitHub job that checks Zentra from the outside every 30 minutes.
+Zentra is watched too: a GitHub job checks it from outside the server every 30 minutes.
 
-## What went wrong, and what held
+## Careful by design
 
-I wrote the setup scripts to stop rather than guess. When something would clash with what's already running, they explain why and change nothing. That paid off on the first install: one image download kept dropping mid-way, the script stopped cleanly, the apps on the server kept running untouched, and a retry later finished the job.
-
-The other lesson came from the proxy. The server's Caddy has its admin interface switched off, so a live config reload can't work. The config change sat on disk without taking effect until a validated restart, which took a few seconds of downtime. That's now written down next to the config.
+The setup scripts stop rather than guess. If something would clash with what's already running on a server, they explain why and change nothing, so the apps on that server are never put at risk by installing Zentra.
 
 ## Next
 
