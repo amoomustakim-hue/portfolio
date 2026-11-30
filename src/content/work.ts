@@ -88,6 +88,42 @@ export const DEVELOPMENT: Work[] = [
     },
   },
   {
+    title: 'KIMTECH',
+    line: 'The website for KIMTECH Technologies Ltd, my product company in Lagos, with Cravvingss as its first product.',
+    year: '2026',
+    tags: ['Company site', 'Motion'],
+    status: 'Live',
+    image: '/img/work/kimtech-site.jpg',
+    href: 'https://kimtech.vercel.app',
+    slug: 'kimtech',
+    detail: {
+      intro:
+        'KIMTECH Technologies Ltd is the Lagos product company behind Cravvingss. We design, build and run our own software for the businesses that use it every day: no client projects and no agency work. This is the company’s website, and it showcases Cravvingss with real WhatsApp screenshots.',
+      role: 'Founder and CEO; designed and built the site',
+      stage: 'Live',
+      sections: [
+        {
+          title: 'The company',
+          items: [
+            'KIMTECH Technologies Ltd, RC 9771649, incorporated on 13 August 2026 in Yaba, Lagos.',
+            'What we build: AI and automation, and web and mobile apps, designed and built by the same small team.',
+            'First product: Cravvingss, food ordering in one WhatsApp chat.',
+          ],
+        },
+        {
+          title: 'The site',
+          items: [
+            'Scroll animations with GSAP ScrollTrigger and Lenis; visitors who prefer reduced motion get a still page.',
+            'Every fact and line of copy lives in one file, so the site stays accurate as the company grows.',
+            'Deployed on Vercel from main, with preview links for every branch.',
+          ],
+        },
+      ],
+      stack: ['React', 'TypeScript', 'Vite', 'GSAP', 'Lenis', 'Vercel'],
+      links: [{ label: 'Visit kimtech.vercel.app', href: 'https://kimtech.vercel.app' }],
+    },
+  },
+  {
     title: 'SheDrives',
     line: 'Rides with women drivers in Nigeria. I lead the engineering across all three parts.',
     year: '2026',
@@ -242,6 +278,14 @@ export const DEVELOPMENT: Work[] = [
 ]
 
 export const DESIGN: Work[] = [
+  {
+    title: 'Chidinma',
+    line: 'A model portfolio for Chidinma Okonkwo: black and white, editorial and quiet, built around her photographs.',
+    year: '2026',
+    tags: ['Portfolio', 'Editorial'],
+    status: 'Model portfolio',
+    image: '/img/work/chidinma-site.jpg',
+  },
   {
     title: 'Noir',
     line: 'N/01, a car commercial in seven shots that you drive with the scroll wheel.',
